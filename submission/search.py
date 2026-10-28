@@ -31,7 +31,28 @@ def BreadthFirstSearch(problem, initial_state):
 
 
 def DepthFirstSearch(problem, initial_state):
-    raise NotImplementedError("Implement graph DFS")
+    if problem.is_goal(initial_state): #nfs el kalam
+        return []
+    stack = []
+    stack.append((initial_state, []))
+
+    expanded_states = set()
+
+    while len(stack) > 0:
+        current_state, path_so_far = stack.pop() #lifo take newset item out 
+        if current_state in expanded_states: #law l2etha f set skip
+            continue
+        if problem.is_goal(current_state):
+            return path_so_far
+        expanded_states.add(current_state)
+        legal_actions = problem.get_actions(current_state)
+        for action in legal_actions:
+            next_state = problem.get_successor(current_state, action)
+            if next_state not in expanded_states:
+                new_path = path_so_far + [action]
+                stack.append((next_state, new_path))
+
+    return None
 
 
 def UniformCostSearch(problem, initial_state):
