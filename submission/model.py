@@ -4,29 +4,54 @@ from campus.contracts import Problem, WorldState
 
 
 ACTIONS = ("UP", "RIGHT", "DOWN", "LEFT")
-
+MOVES = {"UP": (-1, 0), "RIGHT": (0, 1), "DOWN": (1, 0), "LEFT": (0, -1)}
 
 class CampusProblem(Problem):
     def __init__(self, specification):
         self.map = specification
 
     def get_initial_state(self):
-        """Return a hashable initial planning state."""
-        raise NotImplementedError("Implement the initial state")
+        row, column = self.map.start
+        return (row, column, False)
 
-    def describe(self, state):
-        """Convert your state into a WorldState for the supplied viewer/checker."""
-        raise NotImplementedError("Implement the display adapter")
+    def describe(self, state): #changing tuple shape to be like needed format
+        row, column, has_key = state
+        return WorldState(row, column, has_key)
 
     def is_goal(self, state):
-        raise NotImplementedError("Implement the goal test")
+        row, column, has_key = state
+        if (row, column) != self.map.goal:
+            return False
+        return self.map.pickup is None or has_key
 
     def get_actions(self, state):
-        """Return legal strings in ACTIONS order: UP, RIGHT, DOWN, LEFT; omit illegal moves."""
-        raise NotImplementedError("Implement the legal actions")
+        if self.is_goal(state):
+            return []
+        row, column, has_key = state
+        actions = []
+        for action in ACTIONS:
+            afected_row, afected_column = MOVES[action]
+            newrow, newcolumn = row + afected_row, column + afected_column
+            if not (0 <= newrow < self.map.height and 0 <= newcolumn < self.map.width):
+                continue
+            tile = self.map.rows[newrow][newcolumn]
+            if tile == "#":
+                continue
+            if tile == "D" and not has_key:
+                continue
+            actions.append(action)
+        return actions
 
     def get_successor(self, state, action):
-        raise NotImplementedError("Implement the successor function")
+        row, column, has_key = state
+        affected_row, affected_column = MOVES[action]
+        newrow, newcolumn = row + affected_row, column + affected_column
+        if (newrow, newcolumn) == self.map.pickup:
+            has_key = True
+        return (newrow, newcolumn, has_key)
 
-    def get_cost(self, state, action):
-        raise NotImplementedError("Implement the step cost")
+    def get_cost(self, state, action): #cost caluated from position i will take not one im in
+        row, column, _ = state
+        affected_row, affected_column = MOVES[action]
+        tile = self.map.rows[row + affected_row][column + affected_column]
+        return 5 if tile == "w" else 1
