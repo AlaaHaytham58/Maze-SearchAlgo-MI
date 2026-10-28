@@ -1,10 +1,33 @@
 """Implement generic BFS, DFS, UCS, greedy, and A*; shared helpers are allowed."""
 
 from campus.contracts import Node, reconstruct
+from collections import deque
 
 
 def BreadthFirstSearch(problem, initial_state):
-    raise NotImplementedError("Implement graph BFS")
+    # goal ==start am4y
+    if problem.is_goal(initial_state):
+        return []
+    queue = deque()     # (state, list of actions that lead here)
+    queue.append((initial_state, []))
+    seen_states = set() #for representing in graph way state we pass once it is done 
+    seen_states.add(initial_state)
+    
+    while len(queue) > 0:
+        current_state, path_so_far = queue.popleft() #oldest item is out fifo
+        legal_actions = problem.get_actions(current_state)
+        for action in legal_actions:
+            next_state = problem.get_successor(current_state, action)
+            if next_state in seen_states: #state fe set aslan 
+                continue
+            new_path = path_so_far + [action]
+            if problem.is_goal(next_state): #4of state deh goal wala la2
+                return new_path
+
+            seen_states.add(next_state)
+            queue.append((next_state, new_path))
+
+    return None
 
 
 def DepthFirstSearch(problem, initial_state):
