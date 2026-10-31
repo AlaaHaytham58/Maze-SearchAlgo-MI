@@ -2,7 +2,7 @@
 
 from campus.contracts import Node, reconstruct
 from collections import deque
-
+import heapq, itertools
 
 def BreadthFirstSearch(problem, initial_state):
     # goal ==start am4y
@@ -55,16 +55,85 @@ def DepthFirstSearch(problem, initial_state):
     return None
 
 
+
+
 def UniformCostSearch(problem, initial_state):
-    raise NotImplementedError("Implement UCS")
+    if problem.is_goal(initial_state):
+        return []
+
+    counter = itertools.count()
+    frontier = [(0, next(counter), initial_state, [])]   
+    explored = set()
+
+    while frontier:
+        cost, _, state, path = heapq.heappop(frontier)
+
+        if state in explored:          
+            continue
+        explored.add(state)
+
+        if problem.is_goal(state):    
+            return path
+
+        for action in problem.get_actions(state):
+            nxt = problem.get_successor(state, action)
+            new_cost = cost + problem.get_cost(state, action)
+            heapq.heappush(frontier, (new_cost, next(counter), nxt, path + [action]))
+
+    return None                      
 
 
 def AStarSearch(problem, initial_state, heuristic):
-    raise NotImplementedError("Implement A*")
+    if problem.is_goal(initial_state):
+        return []
+
+    counter = itertools.count()
+    frontier = [(heuristic(problem, initial_state), next(counter), 0, initial_state, [])]
+    explored = set()
+
+    while frontier:
+        _, _, cost, state, path = heapq.heappop(frontier)
+
+        if state in explored:
+            continue
+        explored.add(state)
+
+        if problem.is_goal(state):
+            return path
+
+        for action in problem.get_actions(state):
+            nxt = problem.get_successor(state, action)
+            new_cost = cost + problem.get_cost(state, action)
+            priority = new_cost + heuristic(problem, nxt)  
+             # heuristic just of the next state we dont accumlate heuristic values
+            heapq.heappush(frontier, (priority, next(counter), new_cost, nxt, path + [action]))
+
+    return None
 
 
 def BestFirstSearch(problem, initial_state, heuristic):
-    raise NotImplementedError("Implement greedy best-first search")
+    if problem.is_goal(initial_state):
+        return []
+
+    counter = itertools.count()
+    frontier = [(heuristic(problem, initial_state), next(counter), initial_state, [])]
+    explored = set()
+
+    while frontier:
+        _, _, state, path = heapq.heappop(frontier)
+
+        if state in explored:
+            continue
+        explored.add(state)
+
+        if problem.is_goal(state):
+            return path
+
+        for action in problem.get_actions(state):
+            nxt = problem.get_successor(state, action)
+            heapq.heappush(frontier, (heuristic(problem, nxt), next(counter), nxt, path + [action]))
+
+    return None
 
 
 def solve(problem, algorithm="astar", heuristic=None):

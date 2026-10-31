@@ -1,3 +1,3 @@
-"""Fill member names and IDs."""
+"""Student names and IDs."""
 
-MEMBERS = [{"name": "Alaa Haytham Mahmoud", "id": "1220116"}, {"name": "", "id": ""}]
+MEMBERS = [{'name': 'Saja Ahmed Nabeel', 'id': '1220243'}, {'name': 'Alaa Haytham Mahmoud', 'id': '1220116'}]
